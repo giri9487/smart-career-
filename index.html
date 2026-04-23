@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Smart Career Guide for Students</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #13131a;
+    --surface2: #1c1c28;
+    --border: #2a2a3d;
+    --accent: #6c63ff;
+    --accent2: #ff6584;
+    --accent3: #43e97b;
+    --accent4: #f7971e;
+    --text: #e8e8f0;
+    --muted: #7c7c9a;
+    --card-glow: rgba(108, 99, 255, 0.15);
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    overflow-x: hidden;
+    line-height: 1.6;
+  }
+
+  /* ── NOISE OVERLAY ── */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.035'/%3E%3C/svg%3E");
+    pointer-events: none; z-index: 9999; opacity: 0.4;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 0; width: 100%; z-index: 1000;
+    background: rgba(10,10,15,0.85);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    display: flex; align-items: center; justify-content: space-between;
+    height: 64px;
+  }
+  .nav-logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800; font-size: 1.25rem;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    letter-spacing: -0.5px;
+  }
+  .nav-links { display: flex; gap: 2rem; list-style: none; }
+  .nav-links a {
+    color: var(--muted); text-decoration: none;
+    font-size: 0.9rem; font-weight: 500;
+    transition: color 0.2s;
+    position: relative;
+  }
+  .nav-links a::after {
+    content: ''; position: absolute; bottom: -4px; left: 0;
+    width: 0; height: 2px;
+    background: var(--accent);
+    transition: width 0.3s;
+  }
+  .nav-links a:hover { color: var(--text); }
+  .nav-links a:hover::after { width: 100%; }
+  .hamburger {
+    display: none; flex-direction: column; gap: 5px; cursor: pointer;
+    background: none; border: none; padding: 4px;
+  }
+  .hamburger span { width: 24px; height: 2px; background: var(--text); border-radius: 2px; transition: all 0.3s; display: block; }
+  .mobile-menu {
+    display: none; position: fixed; top: 64px; left: 0; right: 0;
+    background: var(--surface); border-bottom: 1px solid var(--border);
+    padding: 1.5rem; z-index: 999; flex-direction: column; gap: 1.25rem;
+  }
+  .mobile-menu.open { display: flex; }
+  .mobile-menu a { color: var(--muted); text-decoration: none; font-size: 1rem; }
+  .mobile-menu a:hover { color: var(--text); }
+
+  /* ── HERO ── */
+  #home {
+    min-height: 100vh;
+    display: flex; align-items: center; justify-content: center;
+    padding: 6rem 2rem 4rem;
+    position: relative; overflow: hidden;
+  }
+  .hero-bg {
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse 70% 50% at 20% 50%, rgba(108,99,255,0.12) 0%, transparent 70%),
+      radial-gradient(ellipse 50% 60% at 80% 30%, rgba(255,101,132,0.08) 0%, transparent 70%),
+      radial-gradient(ellipse 40% 40% at 60% 80%, rgba(67,233,123,0.06) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero-grid {
+    position: absolute; inset: 0; pointer-events: none;
+    background-image: linear-gradient(var(--border) 1px, transparent 1px),
+                      linear-gradient(90deg, var(--border) 1px, transparent 1px);
+    background-size: 60px 60px;
+    opacity: 0.15;
+  }
+  .hero-content {
+    text-align: center; max-width: 760px;
+    position: relative; z-index: 1;
+    animation: fadeUp 0.9s ease both;
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .hero-badge {
+    display: inline-block;
+    background: rgba(108,99,255,0.15);
+    border: 1px solid rgba(108,99,255,0.4);
+    color: #a89eff;
+    padding: 0.35rem 1rem; border-radius: 100px;
+    font-size: 0.8rem; font-weight: 500; letter-spacing: 0.05em;
+    margin-bottom: 1.5rem;
+    animation: fadeUp 0.9s 0.1s ease both;
+  }
+  h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(2.4rem, 6vw, 4.2rem);
+    font-weight: 800; line-height: 1.08;
+    letter-spacing: -1.5px;
+    margin-bottom: 1.25rem;
+    animation: fadeUp 0.9s 0.2s ease both;
+  }
+  h1 span {
+    background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 60%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .hero-sub {
+    color: var(--muted); font-size: 1.1rem; max-width: 520px; margin: 0 auto 2.5rem;
+    animation: fadeUp 0.9s 0.3s ease both;
+  }
+  .hero-cta {
+    display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;
+    animation: fadeUp 0.9s 0.4s ease both;
+  }
+  .btn {
+    padding: 0.75rem 1.75rem; border-radius: 10px;
+    font-family: 'DM Sans', sans-serif; font-weight: 500; font-size: 0.95rem;
+    cursor: pointer; border: none; transition: all 0.25s;
+    text-decoration: none; display: inline-block;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent), #8b80ff);
+    color: #fff;
+    box-shadow: 0 4px 20px rgba(108,99,255,0.4);
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(108,99,255,0.55); }
+  .btn-outline {
+    background: transparent;
+    color: var(--text); border: 1px solid var(--border);
+  }
+  .btn-outline:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-2px); }
+
+  .hero-stats {
+    display: flex; gap: 2.5rem; justify-content: center;
+    margin-top: 4rem; flex-wrap: wrap;
+    animation: fadeUp 0.9s 0.5s ease both;
+  }
+  .stat { text-align: center; }
+  .stat-num {
+    font-family: 'Syne', sans-serif; font-size: 2rem; font-weight: 800;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .stat-label { color: var(--muted); font-size: 0.85rem; }
+
+  /* ── SECTION WRAPPER ── */
+  section { padding: 5rem 2rem; }
+  .section-inner { max-width: 1100px; margin: 0 auto; }
+  .section-label {
+    font-size: 0.75rem; font-weight: 600; letter-spacing: 0.12em;
+    text-transform: uppercase; color: var(--accent); margin-bottom: 0.5rem;
+  }
+  .section-title {
+    font-family: 'Syne', sans-serif; font-size: clamp(1.8rem, 4vw, 2.6rem);
+    font-weight: 800; letter-spacing: -0.5px; margin-bottom: 0.75rem;
+  }
+  .section-sub { color: var(--muted); max-width: 560px; margin-bottom: 3rem; }
+
+  /* ── FILTER CHIPS ── */
+  .filter-row {
+    display: flex; gap: 0.6rem; flex-wrap: wrap; margin-bottom: 2.5rem;
+  }
+  .chip {
+    padding: 0.45rem 1.1rem; border-radius: 100px;
+    background: var(--surface); border: 1px solid var(--border);
+    color: var(--muted); font-size: 0.85rem; cursor: pointer;
+    transition: all 0.2s; font-family: 'DM Sans', sans-serif;
+  }
+  .chip:hover, .chip.active {
+    background: rgba(108,99,255,0.15);
+    border-color: var(--accent); color: var(--accent);
+  }
+
+  /* ── CAREER CARDS ── */
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1.5rem;
+  }
+  .career-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px; padding: 1.75rem;
+    transition: all 0.3s; position: relative; overflow: hidden;
+    cursor: pointer;
+  }
+  .career-card::before {
+    content: ''; position: absolute;
+    top: 0; left: 0; right: 0; height: 3px;
+    background: var(--card-accent, linear-gradient(90deg, var(--accent), var(--accent2)));
+  }
+  .career-card:hover {
+    transform: translateY(-6px);
+    border-color: rgba(108,99,255,0.4);
+    box-shadow: 0 20px 50px rgba(0,0,0,0.5), 0 0 0 1px rgba(108,99,255,0.15);
+  }
+  .card-icon {
+    width: 48px; height: 48px; border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.4rem; margin-bottom: 1rem;
+    background: var(--card-icon-bg, rgba(108,99,255,0.15));
+  }
+  .card-category {
+    font-size: 0.72rem; font-weight: 600; letter-spacing: 0.1em;
+    text-transform: uppercase; color: var(--muted); margin-bottom: 0.4rem;
+  }
+  .card-title {
+    font-family: 'Syne', sans-serif; font-size: 1.2rem; font-weight: 700;
+    margin-bottom: 0.6rem;
+  }
+  .card-desc { color: var(--muted); font-size: 0.9rem; margin-bottom: 1.25rem; line-height: 1.55; }
+  .card-skills { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 1.25rem; }
+  .skill-tag {
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 6px; padding: 0.22rem 0.6rem;
+    font-size: 0.78rem; color: var(--text);
+  }
+  .card-salary {
+    display: flex; align-items: center; gap: 0.5rem;
+    background: rgba(67,233,123,0.08); border: 1px solid rgba(67,233,123,0.2);
+    border-radius: 8px; padding: 0.5rem 0.75rem;
+    color: var(--accent3); font-size: 0.85rem; font-weight: 500;
+  }
+  .card-salary span { font-size: 1rem; }
+  .hidden { display: none !important; }
+
+  /* ── QUIZ ── */
+  #quiz { background: var(--surface); }
+  .quiz-container {
+    max-width: 700px; margin: 0 auto;
+    background: var(--bg); border: 1px solid var(--border);
+    border-radius: 20px; padding: 2.5rem;
+  }
+  .quiz-progress-bar-wrap {
+    background: var(--border); border-radius: 100px;
+    height: 6px; margin-bottom: 2rem; overflow: hidden;
+  }
+  .quiz-progress-bar {
+    height: 100%; border-radius: 100px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    transition: width 0.4s ease;
+  }
+  .quiz-step { display: none; }
+  .quiz-step.active { display: block; animation: fadeUp 0.4s ease; }
+  .quiz-q-num { color: var(--muted); font-size: 0.85rem; margin-bottom: 0.5rem; }
+  .quiz-question {
+    font-family: 'Syne', sans-serif; font-size: 1.3rem; font-weight: 700;
+    margin-bottom: 1.75rem; line-height: 1.3;
+  }
+  .quiz-options { display: flex; flex-direction: column; gap: 0.75rem; }
+  .quiz-option {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; padding: 1rem 1.25rem;
+    cursor: pointer; transition: all 0.2s;
+    display: flex; align-items: center; gap: 0.75rem;
+    font-size: 0.95rem;
+  }
+  .quiz-option:hover { border-color: var(--accent); background: rgba(108,99,255,0.08); }
+  .quiz-option.selected { border-color: var(--accent); background: rgba(108,99,255,0.15); color: var(--text); }
+  .quiz-option-dot {
+    width: 18px; height: 18px; border-radius: 50%;
+    border: 2px solid var(--border); flex-shrink: 0;
+    transition: all 0.2s;
+  }
+  .quiz-option.selected .quiz-option-dot {
+    background: var(--accent); border-color: var(--accent);
+    box-shadow: 0 0 0 4px rgba(108,99,255,0.25);
+  }
+  .quiz-nav { display: flex; gap: 1rem; margin-top: 2rem; justify-content: space-between; }
+  .quiz-result { display: none; text-align: center; animation: fadeUp 0.5s ease; }
+  .quiz-result.show { display: block; }
+  .result-icon { font-size: 3.5rem; margin-bottom: 1rem; }
+  .result-title {
+    font-family: 'Syne', sans-serif; font-size: 1.6rem; font-weight: 800;
+    margin-bottom: 0.5rem;
+  }
+  .result-career {
+    font-size: 1.1rem; font-weight: 600; color: var(--accent);
+    margin-bottom: 1rem;
+  }
+  .result-desc { color: var(--muted); font-size: 0.95rem; margin-bottom: 2rem; }
+
+  /* ── HOW IT WORKS ── */
+  .steps-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 1.5rem;
+  }
+  .step-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 14px; padding: 1.75rem;
+    position: relative; transition: border-color 0.3s;
+  }
+  .step-card:hover { border-color: var(--accent); }
+  .step-num {
+    font-family: 'Syne', sans-serif; font-size: 2.5rem; font-weight: 800;
+    color: var(--border); margin-bottom: 0.75rem; line-height: 1;
+  }
+  .step-title { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 1rem; margin-bottom: 0.4rem; }
+  .step-desc { color: var(--muted); font-size: 0.87rem; }
+
+  /* ── CONTACT ── */
+  #contact { background: var(--surface); }
+  .contact-wrap {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3rem; align-items: start;
+    max-width: 1000px; margin: 0 auto;
+  }
+  @media(max-width:700px){ .contact-wrap { grid-template-columns: 1fr; } }
+  .contact-info h3 {
+    font-family: 'Syne', sans-serif; font-size: 1.6rem; font-weight: 800;
+    margin-bottom: 0.75rem;
+  }
+  .contact-info p { color: var(--muted); font-size: 0.95rem; margin-bottom: 2rem; }
+  .contact-links { display: flex; flex-direction: column; gap: 1rem; }
+  .contact-link {
+    display: flex; align-items: center; gap: 0.75rem;
+    color: var(--muted); font-size: 0.9rem; text-decoration: none;
+    transition: color 0.2s;
+  }
+  .contact-link:hover { color: var(--text); }
+  .contact-link-icon {
+    width: 36px; height: 36px; background: var(--surface2);
+    border: 1px solid var(--border); border-radius: 8px;
+    display: flex; align-items: center; justify-content: center; font-size: 1rem;
+  }
+  .contact-form { display: flex; flex-direction: column; gap: 1rem; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  @media(max-width:480px){ .form-row { grid-template-columns: 1fr; } }
+  .form-group { display: flex; flex-direction: column; gap: 0.4rem; }
+  .form-group label { font-size: 0.83rem; color: var(--muted); }
+  .form-group input, .form-group select, .form-group textarea {
+    background: var(--bg); border: 1px solid var(--border);
+    border-radius: 10px; padding: 0.7rem 1rem;
+    color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 0.95rem;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    outline: none; resize: vertical;
+  }
+  .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(108,99,255,0.15);
+  }
+  .form-group select option { background: var(--bg); }
+  .form-success {
+    display: none; background: rgba(67,233,123,0.1);
+    border: 1px solid rgba(67,233,123,0.3); border-radius: 10px;
+    padding: 1rem; text-align: center; color: var(--accent3); font-size: 0.9rem;
+  }
+  .form-success.show { display: block; animation: fadeUp 0.4s ease; }
+
+  /* ── FOOTER ── */
+  footer {
+    padding: 2rem; text-align: center;
+    border-top: 1px solid var(--border);
+    color: var(--muted); font-size: 0.85rem;
+  }
+  footer strong { color: var(--accent); }
+
+  /* ── SCROLL REVEAL ── */
+  .reveal { opacity: 0; transform: translateY(24px); transition: all 0.6s ease; }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  /* ── RESPONSIVE NAV ── */
+  @media(max-width: 660px) {
+    .nav-links { display: none; }
+    .hamburger { display: flex; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">CareerPath ✦</div>
+  <ul class="nav-links">
+    <li><a href="#home">Home</a></li>
+    <li><a href="#careers">Careers</a></li>
+    <li><a href="#quiz">Quiz</a></li>
+    <li><a href="#how">How It Works</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <button class="hamburger" id="hamburger" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#home">Home</a>
+  <a href="#careers">Careers</a>
+  <a href="#quiz">Quiz</a>
+  <a href="#how">How It Works</a>
+  <a href="#contact">Contact</a>
+</div>
+
+<!-- HERO -->
+<section id="home">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <div class="hero-content">
+    <div class="hero-badge">🎓 For Students &amp; Fresh Graduates</div>
+    <h1>Discover Your <span>Perfect Career</span> in Tech</h1>
+    <p class="hero-sub">Explore curated career paths, understand what skills you need, and take our smart quiz to find the role that fits you best.</p>
+    <div class="hero-cta">
+      <a href="#careers" class="btn btn-primary">Explore Careers</a>
+      <a href="#quiz" class="btn btn-outline">Take the Quiz →</a>
+    </div>
+    <div class="hero-stats">
+      <div class="stat"><div class="stat-num">8+</div><div class="stat-label">Career Paths</div></div>
+      <div class="stat"><div class="stat-num">5</div><div class="stat-label">Quiz Questions</div></div>
+      <div class="stat"><div class="stat-num">100%</div><div class="stat-label">Free &amp; Unbiased</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- CAREERS -->
+<section id="careers">
+  <div class="section-inner">
+    <div class="reveal">
+      <div class="section-label">Explore Paths</div>
+      <h2 class="section-title">Career Tracks</h2>
+      <p class="section-sub">From enterprise ERP to cutting-edge data science — find the track that matches your strengths.</p>
+    </div>
+    <div class="filter-row reveal">
+      <button class="chip active" data-filter="all">All</button>
+      <button class="chip" data-filter="dev">Development</button>
+      <button class="chip" data-filter="data">Data & Analytics</button>
+      <button class="chip" data-filter="erp">ERP / SAP</button>
+      <button class="chip" data-filter="qa">Testing / QA</button>
+    </div>
+    <div class="cards-grid" id="cardsGrid"></div>
+  </div>
+</section>
+
+<!-- QUIZ -->
+<section id="quiz">
+  <div class="section-inner">
+    <div class="reveal" style="text-align:center; margin-bottom:2.5rem;">
+      <div class="section-label">Find Your Fit</div>
+      <h2 class="section-title">Career Match Quiz</h2>
+      <p class="section-sub" style="margin:0 auto 0;">Answer 5 quick questions and we'll suggest the best career path for you.</p>
+    </div>
+    <div class="quiz-container reveal" id="quizContainer">
+      <div class="quiz-progress-bar-wrap">
+        <div class="quiz-progress-bar" id="quizBar" style="width:0%"></div>
+      </div>
+      <div id="quizSteps"></div>
+      <div class="quiz-result" id="quizResult">
+        <div class="result-icon" id="resultIcon">🎯</div>
+        <div class="quiz-q-num">Your best match is</div>
+        <div class="result-title" id="resultTitle">—</div>
+        <div class="result-career" id="resultCareer">—</div>
+        <div class="result-desc" id="resultDesc">—</div>
+        <button class="btn btn-outline" onclick="resetQuiz()">Retake Quiz</button>
+        <a href="#careers" class="btn btn-primary" style="margin-left:.5rem;">Explore This Path</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section id="how">
+  <div class="section-inner">
+    <div class="reveal">
+      <div class="section-label">Your Roadmap</div>
+      <h2 class="section-title">How to Get Started</h2>
+      <p class="section-sub">A clear, simple path from curiosity to your first job offer.</p>
+    </div>
+    <div class="steps-grid">
+      <div class="step-card reveal">
+        <div class="step-num">01</div>
+        <div class="step-title">Explore &amp; Discover</div>
+        <div class="step-desc">Browse career paths, read descriptions, and identify what genuinely excites you.</div>
+      </div>
+      <div class="step-card reveal">
+        <div class="step-num">02</div>
+        <div class="step-title">Take the Quiz</div>
+        <div class="step-desc">Answer a few questions about your personality and interests to get a personalised suggestion.</div>
+      </div>
+      <div class="step-card reveal">
+        <div class="step-num">03</div>
+        <div class="step-title">Build Your Skills</div>
+        <div class="step-desc">Use the skill list on each card to plan your learning — courses, projects, certifications.</div>
+      </div>
+      <div class="step-card reveal">
+        <div class="step-num">04</div>
+        <div class="step-title">Apply &amp; Grow</div>
+        <div class="step-desc">Start with internships, build a portfolio, and land your first role in as little as 6 months.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="section-inner">
+    <div class="contact-wrap">
+      <div class="contact-info reveal">
+        <div class="section-label">Get in Touch</div>
+        <h3>Have Questions?<br/>We're Here.</h3>
+        <p>Whether you're unsure which path to take or want to suggest a new career track, drop us a message and we'll get back to you.</p>
+        <div class="contact-links">
+          <a class="contact-link" href="mailto:hello@careerpath.dev">
+            <div class="contact-link-icon">✉️</div>
+            hello@careerpath.dev
+          </a>
+          <a class="contact-link" href="#">
+            <div class="contact-link-icon">💬</div>
+            Live Chat (Mon–Fri, 9am–6pm IST)
+          </a>
+          <a class="contact-link" href="#">
+            <div class="contact-link-icon">🗺️</div>
+            Bengaluru, Karnataka, India
+          </a>
+        </div>
+      </div>
+      <div class="reveal">
+        <form class="contact-form" id="contactForm" onsubmit="submitForm(event)">
+          <div class="form-row">
+            <div class="form-group">
+              <label>First Name</label>
+              <input type="text" placeholder="Riya" required />
+            </div>
+            <div class="form-group">
+              <label>Last Name</label>
+              <input type="text" placeholder="Sharma" required />
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Email</label>
+            <input type="email" placeholder="riya@example.com" required />
+          </div>
+          <div class="form-group">
+            <label>I'm interested in…</label>
+            <select required>
+              <option value="">Select a career path</option>
+              <option>SAP / ERP</option>
+              <option>SQL / Data Analytics</option>
+              <option>Web Development</option>
+              <option>Testing / QA</option>
+              <option>Data Science / ML</option>
+              <option>Cloud Computing</option>
+              <option>Cybersecurity</option>
+              <option>Other</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Message</label>
+            <textarea rows="4" placeholder="What would you like to know?" required></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%">Send Message ✦</button>
+        </form>
+        <div class="form-success" id="formSuccess">
+          🎉 Message sent! We'll get back to you within 24 hours.
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  Built with ❤️ for students everywhere &nbsp;·&nbsp; <strong>CareerPath ✦</strong> &nbsp;·&nbsp; © 2026
+</footer>
+
+<script>
+// ─── DATA ───────────────────────────────────────────────────
+const careers = [
+  {
+    id:'sap', category:'erp', label:'ERP / SAP',
+    icon:'🏢', iconBg:'rgba(247,151,30,0.15)',
+    accent:'linear-gradient(90deg,#f7971e,#ffd200)',
+    title:'SAP Consultant',
+    desc:'Implement and optimise SAP ERP systems for large enterprises. Help organisations manage finance, HR, supply chain and more.',
+    skills:['SAP FICO','SAP MM','SAP SD','ABAP basics','Business Process','ERP Config'],
+    salary:'₹4L – ₹18L / year',
+    tags:['erp']
+  },
+  {
+    id:'sql', category:'data', label:'Data & Analytics',
+    icon:'🗄️', iconBg:'rgba(67,233,123,0.12)',
+    accent:'linear-gradient(90deg,#43e97b,#38f9d7)',
+    title:'SQL / Data Analyst',
+    desc:'Turn raw data into actionable insights using SQL, Excel and BI tools. Ideal for analytical minds who love finding patterns.',
+    skills:['SQL','Power BI','Excel','Python basics','Data Modelling','Tableau'],
+    salary:'₹3.5L – ₹14L / year',
+    tags:['data']
+  },
+  {
+    id:'webdev', category:'dev', label:'Development',
+    icon:'🌐', iconBg:'rgba(108,99,255,0.15)',
+    accent:'linear-gradient(90deg,#6c63ff,#a89eff)',
+    title:'Web Developer',
+    desc:'Build beautiful, responsive web applications. Front-end, back-end, or full-stack — the web is your canvas.',
+    skills:['HTML/CSS','JavaScript','React','Node.js','Git','REST APIs'],
+    salary:'₹4L – ₹20L / year',
+    tags:['dev']
+  },
+  {
+    id:'testing', category:'qa', label:'Testing / QA',
+    icon:'🧪', iconBg:'rgba(255,101,132,0.12)',
+    accent:'linear-gradient(90deg,#ff6584,#ff8e53)',
+    title:'QA / Test Engineer',
+    desc:'Ensure software quality through manual and automated testing. A critical role in every software team.',
+    skills:['Selenium','JIRA','TestNG','SQL','API Testing','Agile/Scrum'],
+    salary:'₹3L – ₹13L / year',
+    tags:['qa']
+  },
+  {
+    id:'ds', category:'data', label:'Data & Analytics',
+    icon:'🤖', iconBg:'rgba(67,233,123,0.12)',
+    accent:'linear-gradient(90deg,#43e97b,#38f9d7)',
+    title:'Data Scientist / ML',
+    desc:'Build machine learning models and AI solutions. Combines statistics, coding and domain knowledge to solve complex problems.',
+    skills:['Python','scikit-learn','TensorFlow','Statistics','Pandas','Deep Learning'],
+    salary:'₹6L – ₹25L / year',
+    tags:['data']
+  },
+  {
+    id:'cloud', category:'dev', label:'Development',
+    icon:'☁️', iconBg:'rgba(108,99,255,0.15)',
+    accent:'linear-gradient(90deg,#6c63ff,#a89eff)',
+    title:'Cloud Engineer',
+    desc:'Design and manage cloud infrastructure on AWS, Azure or GCP. One of the fastest-growing roles in the industry.',
+    skills:['AWS/Azure/GCP','Terraform','Docker','Kubernetes','Linux','CI/CD'],
+    salary:'₹5L – ₹22L / year',
+    tags:['dev']
+  },
+  {
+    id:'cyber', category:'dev', label:'Development',
+    icon:'🔐', iconBg:'rgba(255,101,132,0.12)',
+    accent:'linear-gradient(90deg,#ff6584,#ff8e53)',
+    title:'Cybersecurity Analyst',
+    desc:'Protect organisations from digital threats. Ethical hacking, threat analysis, and security architecture are your tools.',
+    skills:['Network Security','SIEM','Ethical Hacking','CompTIA Security+','Python','Risk Assessment'],
+    salary:'₹4L – ₹20L / year',
+    tags:['dev']
+  },
+  {
+    id:'sapbasis', category:'erp', label:'ERP / SAP',
+    icon:'⚙️', iconBg:'rgba(247,151,30,0.15)',
+    accent:'linear-gradient(90deg,#f7971e,#ffd200)',
+    title:'SAP Basis Administrator',
+    desc:'Manage the technical foundation of SAP systems — installation, configuration, performance tuning, and system landscapes.',
+    skills:['SAP NetWeaver','HANA DB','Linux','Transport Management','Security Roles','System Monitoring'],
+    salary:'₹5L – ₹16L / year',
+    tags:['erp']
+  }
+];
+
+// ─── RENDER CARDS ────────────────────────────────────────────
+function renderCards(filter='all') {
+  const grid = document.getElementById('cardsGrid');
+  grid.innerHTML = '';
+  careers.forEach(c => {
+    const visible = filter==='all' || c.tags.includes(filter);
+    const el = document.createElement('div');
+    el.className = 'career-card' + (visible ? '' : ' hidden');
+    el.style.setProperty('--card-accent', c.accent);
+    el.style.setProperty('--card-icon-bg', c.iconBg);
+    el.innerHTML = `
+      <div class="card-icon">${c.icon}</div>
+      <div class="card-category">${c.label}</div>
+      <div class="card-title">${c.title}</div>
+      <div class="card-desc">${c.desc}</div>
+      <div class="card-skills">${c.skills.map(s=>`<span class="skill-tag">${s}</span>`).join('')}</div>
+      <div class="card-salary"><span>💰</span>${c.salary}</div>
+    `;
+    grid.appendChild(el);
+    // stagger reveal
+    setTimeout(() => el.classList.add('reveal','visible'), 50);
+  });
+}
+renderCards();
+
+// ─── FILTER CHIPS ────────────────────────────────────────────
+document.querySelectorAll('.chip').forEach(chip => {
+  chip.addEventListener('click', () => {
+    document.querySelectorAll('.chip').forEach(c=>c.classList.remove('active'));
+    chip.classList.add('active');
+    const f = chip.dataset.filter;
+    document.querySelectorAll('.career-card').forEach(card => {
+      if(f==='all' || card.querySelector('.card-category').textContent.toLowerCase().includes(
+          f==='dev'?'develop':f==='data'?'data':f==='erp'?'erp':f==='qa'?'testing':f
+      )) {
+        card.classList.remove('hidden');
+      } else {
+        card.classList.add('hidden');
+      }
+    });
+  });
+});
+
+// ─── QUIZ DATA ───────────────────────────────────────────────
+const questions = [
+  {
+    q: 'What kind of tasks energize you most?',
+    options: [
+      {text:'Solving logical puzzles & writing code', val:'dev'},
+      {text:'Analysing data and spotting trends', val:'data'},
+      {text:'Configuring systems and business processes', val:'erp'},
+      {text:'Breaking things to make them stronger', val:'qa'}
+    ]
+  },
+  {
+    q: 'Which subject did you enjoy most in school or college?',
+    options: [
+      {text:'Computer Science / Programming', val:'dev'},
+      {text:'Mathematics / Statistics', val:'data'},
+      {text:'Business / Commerce / Management', val:'erp'},
+      {text:'Science / Research methodology', val:'qa'}
+    ]
+  },
+  {
+    q: 'How do you prefer to work?',
+    options: [
+      {text:'Solo, building things from scratch', val:'dev'},
+      {text:'With data and spreadsheets all day', val:'data'},
+      {text:'Collaborating with business teams', val:'erp'},
+      {text:'Finding and fixing problems others missed', val:'qa'}
+    ]
+  },
+  {
+    q: 'What\'s your comfort level with coding?',
+    options: [
+      {text:'Love it — I code for fun too', val:'dev'},
+      {text:'Comfortable with scripting / SQL queries', val:'data'},
+      {text:'Minimal — I prefer configuration over code', val:'erp'},
+      {text:'Enough to write test scripts', val:'qa'}
+    ]
+  },
+  {
+    q: 'Which outcome excites you most in a job?',
+    options: [
+      {text:'Seeing an app I built go live', val:'dev'},
+      {text:'A dashboard that drives a business decision', val:'data'},
+      {text:'A company running smoother thanks to my work', val:'erp'},
+      {text:'Shipping software that\'s genuinely bug-free', val:'qa'}
+    ]
+  }
+];
+
+const resultMap = {
+  dev:  { icon:'🌐', title:'You\'re a Builder!', career:'Web Developer / Cloud Engineer', desc:'You love creating and building. A career in Web Development, Cloud Engineering or Cybersecurity will keep you challenged and rewarded.' },
+  data: { icon:'📊', title:'You\'re an Analyst!', career:'Data Analyst / Data Scientist', desc:'You thrive on numbers and insights. SQL, Power BI, Python, and machine learning are your natural territory.' },
+  erp:  { icon:'🏢', title:'You\'re a Process Expert!', career:'SAP Consultant / ERP Analyst', desc:'You bridge business and technology. A career in SAP consulting or ERP implementation is a perfect match.' },
+  qa:   { icon:'🧪', title:'You\'re a Quality Guardian!', career:'QA / Test Engineer', desc:'You have a detective mindset. Manual and automated testing roles will let you ensure every release is rock-solid.' }
+};
+
+let answers = [];
+let current = 0;
+
+function buildQuiz() {
+  const container = document.getElementById('quizSteps');
+  container.innerHTML = '';
+  answers = new Array(questions.length).fill(null);
+  questions.forEach((q, i) => {
+    const step = document.createElement('div');
+    step.className = 'quiz-step' + (i===0?' active':'');
+    step.id = 'step-'+i;
+    step.innerHTML = `
+      <div class="quiz-q-num">Question ${i+1} of ${questions.length}</div>
+      <div class="quiz-question">${q.q}</div>
+      <div class="quiz-options">
+        ${q.options.map((o,j)=>`
+          <div class="quiz-option" data-step="${i}" data-idx="${j}" data-val="${o.val}">
+            <div class="quiz-option-dot"></div>${o.text}
+          </div>
+        `).join('')}
+      </div>
+      <div class="quiz-nav">
+        <button class="btn btn-outline" onclick="quizNav(${i},-1)" ${i===0?'style="visibility:hidden"':''}>← Back</button>
+        <button class="btn btn-primary" onclick="quizNav(${i},1)">${i===questions.length-1?'See Result →':'Next →'}</button>
+      </div>
+    `;
+    container.appendChild(step);
+  });
+  // attach option click
+  document.querySelectorAll('.quiz-option').forEach(opt => {
+    opt.addEventListener('click', () => {
+      const s = +opt.dataset.step;
+      document.querySelectorAll(`.quiz-option[data-step="${s}"]`).forEach(o=>o.classList.remove('selected'));
+      opt.classList.add('selected');
+      answers[s] = opt.dataset.val;
+    });
+  });
+  document.getElementById('quizBar').style.width = '0%';
+  document.getElementById('quizResult').classList.remove('show');
+  current = 0;
+}
+
+function quizNav(step, dir) {
+  if(dir===1 && answers[step]===null) {
+    const opts = document.querySelectorAll(`.quiz-option[data-step="${step}"]`);
+    opts.forEach(o=>{ o.style.animation='shake 0.4s ease'; setTimeout(()=>o.style.animation='',400); });
+    return;
+  }
+  const next = step + dir;
+  if(next >= questions.length) { showResult(); return; }
+  if(next < 0) return;
+  document.getElementById('step-'+step).classList.remove('active');
+  document.getElementById('step-'+next).classList.add('active');
+  current = next;
+  document.getElementById('quizBar').style.width = ((current/questions.length)*100)+'%';
+}
+
+function showResult() {
+  document.getElementById('quizBar').style.width = '100%';
+  document.querySelectorAll('.quiz-step').forEach(s=>s.classList.remove('active'));
+  // tally
+  const tally = {dev:0,data:0,erp:0,qa:0};
+  answers.forEach(a=>{ if(a) tally[a]++; });
+  const winner = Object.keys(tally).sort((a,b)=>tally[b]-tally[a])[0];
+  const r = resultMap[winner];
+  document.getElementById('resultIcon').textContent = r.icon;
+  document.getElementById('resultTitle').textContent = r.title;
+  document.getElementById('resultCareer').textContent = r.career;
+  document.getElementById('resultDesc').textContent = r.desc;
+  document.getElementById('quizResult').classList.add('show');
+}
+
+function resetQuiz() {
+  document.getElementById('quizResult').classList.remove('show');
+  buildQuiz();
+}
+
+buildQuiz();
+
+// ─── CONTACT FORM ────────────────────────────────────────────
+function submitForm(e) {
+  e.preventDefault();
+  const form = document.getElementById('contactForm');
+  const success = document.getElementById('formSuccess');
+  form.style.display = 'none';
+  success.classList.add('show');
+}
+
+// ─── HAMBURGER ───────────────────────────────────────────────
+document.getElementById('hamburger').addEventListener('click', () => {
+  document.getElementById('mobileMenu').classList.toggle('open');
+});
+document.querySelectorAll('.mobile-menu a').forEach(a => {
+  a.addEventListener('click', () => document.getElementById('mobileMenu').classList.remove('open'));
+});
+
+// ─── SCROLL REVEAL ───────────────────────────────────────────
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => { if(e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.12 });
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+// ─── SHAKE KEYFRAME ──────────────────────────────────────────
+const style = document.createElement('style');
+style.textContent = `@keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-6px)} 75%{transform:translateX(6px)} }`;
+document.head.appendChild(style);
+</script>
+</body>
+</html>
